@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WHAOGX</title>
+<title>whaogx</title>
 <style>
   :root{
     --bg:#f5f0ed; --bg-soft:#ede5e0; --card:#ffffff; --fg:#2b2522; --fg-soft:#776e68;
@@ -67,13 +67,16 @@
   .flabel{font-size:11px;color:var(--fg-soft);letter-spacing:.5px;width:34px;flex:none;font-weight:600}
   .chips{display:flex;gap:7px;flex-wrap:wrap}
   .chip{
-    border:1px solid transparent;background:var(--chip);color:var(--chip-fg);
+    border:1px solid var(--border);background:var(--card);color:var(--fg-soft);
     font-size:11px;padding:4px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;
-    font-family:inherit;transition:.18s;line-height:1.4;
+    font-family:inherit;transition:background-color .25s,color .25s,border-color .25s;line-height:1.4;
   }
-  .chip:hover{color:var(--accent);border-color:var(--border-hover)}
-  .chip.on{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:transparent}
+  .chip:hover{color:#0d9488;border-color:#0d9488}
+  .chip.on{background:#0d9488;color:#fff;font-weight:600;border-color:#0d9488}
+  .chip.on .n{opacity:.85;color:#fff}
   .chip .n{opacity:.55;font-size:9px;margin-left:3px}
+  [data-theme="dark"] .chip:hover{color:#34d399;border-color:#34d399}
+  [data-theme="dark"] .chip.on{background:#0f766e;color:#fff;border-color:#0f766e}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px}
   .card{
