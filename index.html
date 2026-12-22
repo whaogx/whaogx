@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>忘川尤斯 · 网址收藏</title>
+<title>WHAOGX</title>
 <style>
   :root{
     --bg:#f5f0ed; --bg-soft:#ede5e0; --card:#ffffff; --fg:#2b2522; --fg-soft:#776e68;
@@ -75,12 +75,12 @@
   .chip.on{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:transparent}
   .chip .n{opacity:.55;font-size:9px;margin-left:3px}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:9px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px}
   .card{
-    display:block;text-decoration:none;color:inherit;background:var(--card);
-    border:1px solid var(--border);border-radius:13px;padding:10px 10px 9px;
+    display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--border);border-radius:13px;padding:9px 10px;
     box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s;
-    position:relative;overflow:hidden;min-height:76px;
+    position:relative;overflow:hidden;min-height:58px;
   }
   .card::after{
     content:"";position:absolute;inset:0 auto auto 0;width:100%;height:2px;
@@ -89,13 +89,14 @@
   .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--border-hover)}
   .card:hover::after{opacity:1}
   .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .top{display:flex;align-items:flex-start;gap:6px;margin-bottom:7px}
+  .top{flex:0 0 24%;display:flex;align-items:center;justify-content:center;min-width:0}
   .fav{
-    width:24px;height:24px;border-radius:9px;flex:none;display:grid;place-items:center;
-    background:var(--c-soft,var(--bg-soft));font-size:12px;font-weight:700;color:var(--c,var(--accent));
+    width:32px;height:32px;max-width:100%;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:var(--c-soft,var(--bg-soft));font-size:14px;font-weight:700;color:var(--c,var(--accent));
     overflow:hidden;
   }
-  .fav img{width:15px;height:15px;object-fit:contain;display:block}
+  .fav img{width:20px;height:20px;object-fit:contain;display:block}
+  .info{flex:1;min-width:0}
   .name{font-size:12.5px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .domain{
     font-size:10px;color:var(--fg-soft);margin-top:3px;overflow:hidden;
@@ -234,8 +235,10 @@ function render(){
           onload="this.previousElementSibling.style.display='none'"
           onerror="icoFallback(this)"></span>
       </div>
-      <div class="name">${l.n}</div>
-      <div class="domain">${d}<span class="arw">↗</span></div>
+      <div class="info">
+        <div class="name">${l.n}</div>
+        <div class="domain">${d}<span class="arw">↗</span></div>
+      </div>
     </a>`;
   }).join("");
   $("empty").hidden=list.length>0;
