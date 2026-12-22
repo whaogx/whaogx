@@ -89,17 +89,13 @@
   .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--border-hover)}
   .card:hover::after{opacity:1}
   .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:7px}
+  .top{display:flex;align-items:flex-start;gap:6px;margin-bottom:7px}
   .fav{
     width:24px;height:24px;border-radius:9px;flex:none;display:grid;place-items:center;
     background:var(--c-soft,var(--bg-soft));font-size:12px;font-weight:700;color:var(--c,var(--accent));
     overflow:hidden;
   }
   .fav img{width:15px;height:15px;object-fit:contain;display:block}
-  .tag{
-    font-size:9px;line-height:1;padding:4px 7px;border-radius:9px;white-space:nowrap;
-    background:var(--c-soft,var(--bg-soft));color:var(--c,var(--accent));font-weight:600;
-  }
   .name{font-size:12.5px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .domain{
     font-size:10px;color:var(--fg-soft);margin-top:3px;overflow:hidden;
@@ -237,7 +233,6 @@ function render(){
           src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=64"
           onload="this.previousElementSibling.style.display='none'"
           onerror="icoFallback(this)"></span>
-        <span class="tag">${l.t}</span>
       </div>
       <div class="name">${l.n}</div>
       <div class="domain">${d}<span class="arw">↗</span></div>
