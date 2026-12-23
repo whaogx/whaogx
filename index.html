@@ -238,11 +238,18 @@ const PALETTE = {
   "解析下载":["#db2777","#fce7f3"], "开发资源":["#2563eb","#dbeafe"],
   "应用资源":["#16a34a","#dcfce7"]
 };
+const FAVICON_SOURCES = [
+  d => `[https://www.google.com/s2/favicons?domain=$](https://www.google.com/s2/favicons?domain=$){encodeURIComponent(d)}&sz=64`,
+  d => `[https://favicon.im/$](https://favicon.im/$){d}`,
+  d => `[https://api.iowen.cn/favicon/$](https://api.iowen.cn/favicon/$){d}.png`,
+  d => `[https://icons.duckduckgo.com/ip3/$](https://icons.duckduckgo.com/ip3/$){d}.ico`
+];
 function icoFallback(img){
-  if(!img.dataset.step){
-    img.dataset.step="1";
-    img.src = `[https://icons.duckduckgo.com/ip3/$](https://icons.duckduckgo.com/ip3/$){img.dataset.d}.ico`;
-  }else img.remove();          // 两级图标都失败时保留首字色块
+  const i = +(img.dataset.step || "0") + 1;
+  if(i < FAVICON_SOURCES.length){
+    img.dataset.step = String(i);
+    img.src = FAVICON_SOURCES[i](img.dataset.d);
+  }else img.remove();          // 所有图标源都失败时保留首字色块
 }
 const dark = () => document.documentElement.dataset.theme === "dark";
 const soft = hex => dark() ? hex + "22" : hex;
@@ -279,7 +286,7 @@ function render(){
     const st=`--c:${c};--c-soft:${soft(cs)}`;
     return `<a class="card" href="${l.u}" target="_blank" rel="noopener noreferrer" style="${st}" title="${l.n} · ${d}">
       <div class="top">
-        <span class="fav"><span class="ini">${l.n[0]}</span><img alt="" data-d="${d}"
+        <span class="fav"><span class="ini">${l.n[0]}</span><img alt="" data-d="${d}" data-step="0" referrerpolicy="no-referrer"
           src="[https://www.google.com/s2/favicons?domain=$](https://www.google.com/s2/favicons?domain=$){encodeURIComponent(d)}&sz=64"
           onload="this.previousElementSibling.style.display='none'"
           onerror="icoFallback(this)"></span>
