@@ -24,18 +24,63 @@
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 40px}
-  .clock{text-align:center;padding:6px 0 28px}
+  /* ===== 顶部时钟（跟随页面深浅主题的暖色卡片） ===== */
+  .clock{
+    --ck-fg:#2f2620; --ck-soft:#8a7a63; --ck-gold:#a9761f;
+    --ck-chip-bg:rgba(226,176,88,.18); --ck-chip-bd:rgba(196,148,58,.38);
+    --ck-bg:linear-gradient(165deg,#fffdf7 0%,#fbf3e2 100%);
+    position:relative; margin:0 0 22px;
+    padding:clamp(20px,3.4vw,34px) clamp(16px,3vw,30px);
+    border-radius:26px; border:1px solid rgba(176,132,64,.18);
+    background:
+      radial-gradient(700px 380px at 18% 0%, rgba(232,195,122,.35), transparent 62%),
+      radial-gradient(600px 380px at 86% 100%, rgba(255,244,214,.55), transparent 60%),
+      var(--ck-bg);
+    box-shadow:0 16px 40px rgba(150,115,55,.12), inset 0 1px 0 rgba(255,255,255,.85),
+               0 0 0 1px rgba(255,255,255,.5) inset;
+    text-align:center; color:var(--ck-fg); overflow:hidden;
+  }
+  [data-theme="dark"] .clock{
+    --ck-fg:#fbf8f1; --ck-soft:#b9a98d; --ck-gold:#e8c37a;
+    --ck-chip-bg:rgba(232,195,122,.10); --ck-chip-bd:rgba(232,195,122,.22);
+    --ck-bg:linear-gradient(165deg,#15130f 0%,#0d0c0a 100%);
+    border-color:rgba(232,195,122,.16);
+    background:
+      radial-gradient(700px 380px at 18% 0%, rgba(232,195,122,.12), transparent 62%),
+      radial-gradient(600px 380px at 86% 100%, rgba(105,148,255,.10), transparent 60%),
+      var(--ck-bg);
+    box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+  }
   .clock-time{
-    font-size:58px;font-weight:750;letter-spacing:2px;line-height:1.08;
-    font-variant-numeric:tabular-nums;display:inline-block;
-    background:linear-gradient(120deg,var(--accent),#a855f7);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+    display:flex; align-items:baseline; justify-content:center; gap:clamp(2px,1vw,8px);
+    font-family:"DIN Alternate","Bahnschrift","SF Mono","Roboto Mono",ui-monospace,monospace;
+    font-variant-numeric:tabular-nums; line-height:1; letter-spacing:-.02em;
+  }
+  .clock-time .t-hm{
+    font-size:clamp(2.8rem,10vw,6.4rem); font-weight:600; color:var(--ck-fg);
+    text-shadow:0 1px 0 rgba(255,255,255,.6), 0 0 34px rgba(232,180,90,.22);
+  }
+  [data-theme="dark"] .clock-time .t-hm{
+    text-shadow:0 0 42px rgba(232,195,122,.18);
+  }
+  .clock-time .t-sec{
+    font-size:clamp(1.1rem,3.6vw,1.9rem); font-weight:500; color:var(--ck-gold);
+    margin-left:clamp(6px,1.6vw,18px); padding:.14em .34em; border-radius:.36em;
+    background:var(--ck-chip-bg); border:1px solid var(--ck-chip-bd);
   }
   .clock-meta{
-    margin-top:9px;font-size:13px;color:var(--fg-soft);display:flex;
-    justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;letter-spacing:.3px;
+    margin-top:clamp(14px,2.6vw,24px); display:flex; flex-wrap:wrap;
+    align-items:baseline; justify-content:center; gap:8px 12px;
+    font-size:clamp(.95rem,2.2vw,1.35rem); letter-spacing:.04em; color:var(--ck-fg);
   }
-  .clock-meta .sep{opacity:.4}
+  .clock-week{
+    padding:2px 12px; border-radius:999px; font-size:.8em; font-weight:600; letter-spacing:.08em;
+    color:#3a2a0d; background:linear-gradient(180deg,#f3d79b,#e2b264); white-space:nowrap;
+  }
+  .clock-lunar{
+    margin-top:8px; font-size:clamp(.9rem,1.9vw,1.08rem);
+    letter-spacing:.06em; color:var(--ck-gold); line-height:1.6;
+  }
   .divider{
     border:0;height:1px;margin:0 0 26px;
     background:linear-gradient(90deg,transparent,rgba(115,96,86,.28) 6%,rgba(115,96,86,.28) 94%,transparent);
@@ -115,9 +160,6 @@
   .empty b{display:block;font-size:30px;margin-bottom:10px;opacity:.5}
   @media(max-width:600px){
     .wrap{padding:20px 14px 32px}
-    .clock{padding-bottom:22px}
-    .clock-time{font-size:46px}
-    .clock-meta{font-size:12px}
     .divider{margin-bottom:20px}
     .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   }
@@ -126,12 +168,15 @@
 <body>
 <div class="wrap">
   <div class="clock" aria-live="off">
-    <div class="clock-time" id="clockTime">--:--:--</div>
-    <div class="clock-meta">
-      <span id="clockSolar">----年--月--日 星期-</span>
-      <span class="sep">·</span>
-      <span id="clockLunar">农历 ----</span>
+    <div class="clock-time">
+      <span class="t-hm" id="clockHM">--:--</span>
+      <span class="t-sec" id="clockSec">--</span>
     </div>
+    <div class="clock-meta">
+      <span id="clockSolar">----年--月--日</span>
+      <span class="clock-week" id="clockWeek">星期-</span>
+    </div>
+    <div class="clock-lunar" id="clockLunar">农历 ----</div>
   </div>
   <hr class="divider">
 
@@ -196,7 +241,7 @@ const PALETTE = {
 function icoFallback(img){
   if(!img.dataset.step){
     img.dataset.step="1";
-    img.src = `https://icons.duckduckgo.com/ip3/${img.dataset.d}.ico`;
+    img.src = `[https://icons.duckduckgo.com/ip3/$](https://icons.duckduckgo.com/ip3/$){img.dataset.d}.ico`;
   }else img.remove();          // 两级图标都失败时保留首字色块
 }
 const dark = () => document.documentElement.dataset.theme === "dark";
@@ -235,7 +280,7 @@ function render(){
     return `<a class="card" href="${l.u}" target="_blank" rel="noopener noreferrer" style="${st}" title="${l.n} · ${d}">
       <div class="top">
         <span class="fav"><span class="ini">${l.n[0]}</span><img alt="" data-d="${d}"
-          src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=64"
+          src="[https://www.google.com/s2/favicons?domain=$](https://www.google.com/s2/favicons?domain=$){encodeURIComponent(d)}&sz=64"
           onload="this.previousElementSibling.style.display='none'"
           onerror="icoFallback(this)"></span>
       </div>
@@ -331,12 +376,14 @@ function fmtClock(){
   const y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
   const l=solar2lunar(y,m,d);
   const gz=GAN[(l.y-4)%10]+ZHI[(l.y-4)%12], zod=ZODIAC[(l.y-4)%12];
-  $("clockTime").textContent = `${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
-  $("clockSolar").textContent = `${y}年${m}月${d}日 ${WEEK[now.getDay()]}`;
-  $("clockLunar").textContent = `农历 ${gz}${zod}年 ${(l.leap?"闰":"")+LM[l.m]}月${cnDay(l.d)}`;
+  $("clockHM").textContent = `${p(now.getHours())}:${p(now.getMinutes())}`;
+  $("clockSec").textContent = p(now.getSeconds());
+  $("clockSolar").textContent = `${y}年${m}月${d}日`;
+  $("clockWeek").textContent = WEEK[now.getDay()];
+  $("clockLunar").textContent = `农历 ${gz}年（${zod}年） ${(l.leap?"闰":"")+LM[l.m]}月${cnDay(l.d)}`;
 }
 fmtClock();
-setInterval(fmtClock,1000);
+setInterval(fmtClock,250);
 </script>
 </body>
 </html>
