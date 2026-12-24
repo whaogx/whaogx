@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<style>
+  :root{
+    --bg:#f5f0ed; --bg-soft:#ede5e0; --card:#ffffff; --fg:#2b2522; --fg-soft:#776e68;
+    --border:#e7ded9; --border-hover:#d3c3ba; --shadow:0 1px 2px rgba(70,50,40,.04),0 6px 18px rgba(70,50,40,.05);
+    --shadow-hover:0 8px 26px rgba(79,107,255,.16); --accent:#4f6bff; --accent-soft:#eef1ff;
+    --chip:#efe8e4; --chip-fg:#6d635d; --skeleton:#e9e0db;
+  }
+  [data-theme="dark"]{
+    --bg:#0d1017; --bg-soft:#131824; --card:#171c28; --fg:#e9edf6; --fg-soft:#8e98ad;
+    --border:#252c3b; --border-hover:#4a5a8f; --shadow:0 1px 2px rgba(0,0,0,.2),0 6px 18px rgba(0,0,0,.22);
+    --shadow-hover:0 8px 26px rgba(79,107,255,.25); --accent:#7d92ff; --accent-soft:#232b48;
+    --chip:#222a3a; --chip-fg:#a3aec4; --skeleton:#222a3a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--fg); min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 24px 40px}
+  /* ===== 顶部时钟（跟随页面深浅主题的暖色卡片） ===== */
+  .clock{
+    --ck-fg:#2f2620; --ck-soft:#8a7a63; --ck-gold:#a9761f;
+    --ck-chip-bg:rgba(226,176,88,.18); --ck-chip-bd:rgba(196,148,58,.38);
+    --ck-bg:linear-gradient(165deg,#fffdf7 0%,#fbf3e2 100%);
+    position:relative; margin:0 0 22px;
+    padding:clamp(20px,3.4vw,34px) clamp(16px,3vw,30px);
+    border-radius:26px; border:1px solid rgba(176,132,64,.18);
+    background:
+      radial-gradient(700px 380px at 18% 0%, rgba(232,195,122,.35), transparent 62%),
+      radial-gradient(600px 380px at 86% 100%, rgba(255,244,214,.55), transparent 60%),
+      var(--ck-bg);
+    box-shadow:0 16px 40px rgba(150,115,55,.12), inset 0 1px 0 rgba(255,255,255,.85),
+               0 0 0 1px rgba(255,255,255,.5) inset;
+    text-align:center; color:var(--ck-fg); overflow:hidden;
+  }
+  [data-theme="dark"] .clock{
+    --ck-fg:#fbf8f1; --ck-soft:#b9a98d; --ck-gold:#e8c37a;
+    --ck-chip-bg:rgba(232,195,122,.10); --ck-chip-bd:rgba(232,195,122,.22);
+    --ck-bg:linear-gradient(165deg,#15130f 0%,#0d0c0a 100%);
+    border-color:rgba(232,195,122,.16);
+    background:
+      radial-gradient(700px 380px at 18% 0%, rgba(232,195,122,.12), transparent 62%),
+      radial-gradient(600px 380px at 86% 100%, rgba(105,148,255,.10), transparent 60%),
+      var(--ck-bg);
+    box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .clock-time{
+    display:flex; align-items:baseline; justify-content:center; gap:clamp(2px,1vw,8px);
+    font-family:"DIN Alternate","Bahnschrift","SF Mono","Roboto Mono",ui-monospace,monospace;
+    font-variant-numeric:tabular-nums; line-height:1; letter-spacing:-.02em;
+  }
+  .clock-time .t-hm{
+    font-size:clamp(2.8rem,10vw,6.4rem); font-weight:600; color:var(--ck-fg);
+    text-shadow:0 1px 0 rgba(255,255,255,.6), 0 0 34px rgba(232,180,90,.22);
+  }
+  [data-theme="dark"] .clock-time .t-hm{
+    text-shadow:0 0 42px rgba(232,195,122,.18);
+  }
+  .clock-time .t-sec{
+    font-size:clamp(1.1rem,3.6vw,1.9rem); font-weight:500; color:var(--ck-gold);
+    margin-left:clamp(6px,1.6vw,18px); padding:.14em .34em; border-radius:.36em;
+    background:var(--ck-chip-bg); border:1px solid var(--ck-chip-bd);
+  }
+  .clock-meta{
+    margin-top:clamp(14px,2.6vw,24px); display:flex; flex-wrap:wrap;
+    align-items:baseline; justify-content:center; gap:8px 12px;
+    font-size:clamp(.95rem,2.2vw,1.35rem); letter-spacing:.04em; color:var(--ck-fg);
+  }
+  .clock-week{
+    padding:2px 12px; border-radius:999px; font-size:.8em; font-weight:600; letter-spacing:.08em;
+    color:#3a2a0d; background:linear-gradient(180deg,#f3d79b,#e2b264); white-space:nowrap;
+  }
+  .clock-lunar{
+    margin-top:8px; font-size:clamp(.9rem,1.9vw,1.08rem);
+    letter-spacing:.06em; color:var(--ck-gold); line-height:1.6;
+  }
+  .divider{
+    border:0;height:1px;margin:0 0 26px;
+    background:linear-gradient(90deg,transparent,rgba(115,96,86,.28) 6%,rgba(115,96,86,.28) 94%,transparent);
+  }
+  [data-theme="dark"] .divider{
+    background:linear-gradient(90deg,transparent,var(--border-hover) 6%,var(--border-hover) 94%,transparent);
+  }
+  .icon-btn{
+    width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--card);
+    color:var(--fg-soft);cursor:pointer;display:grid;place-items:center;transition:.2s;flex:none;
+  }
+  .icon-btn:hover{color:var(--accent);border-color:var(--border-hover);transform:translateY(-1px)}
+  .icon-btn svg{width:16px;height:16px}
+
+  .panel{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:16px 18px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .search{display:flex;align-items:center;gap:10px;padding:0 4px 14px;border-bottom:1px solid var(--border)}
+  .search svg{width:17px;height:17px;color:var(--fg-soft);flex:none}
+  #q{
+    flex:1;border:0;outline:0;background:transparent;color:var(--fg);font-size:14px;
+    font-family:inherit;
+  }
+  #q::placeholder{color:var(--fg-soft);opacity:.8}
+  .kbd{font-size:11px;color:var(--fg-soft);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+  .filter-row{display:flex;align-items:center;gap:8px;padding-top:13px;flex-wrap:wrap}
+  .filter-row + .filter-row{padding-top:10px;border-top:0}
+  .flabel{font-size:11px;color:var(--fg-soft);letter-spacing:.5px;width:34px;flex:none;font-weight:600}
+  .chips{display:flex;gap:7px;flex-wrap:wrap}
+  .chip{
+    border:1px solid transparent;background:var(--chip);color:var(--chip-fg);
+    font-size:11px;padding:4px 9px;border-radius:9px;cursor:pointer;white-space:nowrap;
+    font-family:inherit;transition:.18s;line-height:1.4;
+  }
+  .chip:hover{color:var(--accent);border-color:var(--border-hover)}
+  .chip.on{background:var(--accent-soft);color:var(--accent);font-weight:600;border-color:transparent}
+  .chip .n{opacity:.55;font-size:9px;margin-left:3px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,180px);justify-content:center;gap:9px}
+  .card{
+    display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;background:var(--card);
+    border:1px solid var(--border);border-radius:13px;padding:8px 10px;
+    box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s;
+    position:relative;overflow:hidden;min-height:54px;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0 auto auto 0;width:100%;height:2px;
+    background:linear-gradient(90deg,var(--c,#4f6bff),transparent 85%);opacity:0;transition:.2s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--border-hover)}
+  .card:hover::after{opacity:1}
+  .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .top{flex:0 0 42px;display:flex;align-items:center;justify-content:center;min-width:0}
+  .fav{
+    width:32px;height:32px;max-width:100%;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:var(--c-soft,var(--bg-soft));font-size:14px;font-weight:700;color:var(--c,var(--accent));
+    overflow:hidden;
+  }
+  .fav img{width:20px;height:20px;object-fit:contain;display:block}
+  .info{flex:1;min-width:0}
+  .name{font-size:13px;font-weight:650;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .domain{
+    font-size:10px;color:var(--fg-soft);margin-top:3px;line-height:1.35;
+    display:flex;align-items:flex-start;gap:3px;
+  }
+  .domain .d{
+    min-width:0;flex:1;overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .domain .arw{opacity:.35;transition:.2s;color:var(--accent);flex:none;margin-top:1px}
+  .card:hover .domain .arw{opacity:1}
+  .empty{
+    text-align:center;padding:56px 20px;color:var(--fg-soft);font-size:14px;
+    border:1px dashed var(--border);border-radius:14px;background:var(--card);
+  }
+  .empty b{display:block;font-size:30px;margin-bottom:10px;opacity:.5}
+  @media(max-width:600px){
+    .wrap{padding:20px 14px 32px}
+    .divider{margin-bottom:20px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="clock" aria-live="off">
+    <div class="clock-time">
+      <span class="t-hm" id="clockHM">--:--</span>
+      <span class="t-sec" id="clockSec">--</span>
+    </div>
+    <div class="clock-meta">
+      <span id="clockSolar">----年--月--日</span>
+      <span class="clock-week" id="clockWeek">星期-</span>
+    </div>
+    <div class="clock-lunar" id="clockLunar">农历 ----</div>
+  </div>
+  <hr class="divider">
+
+  <div class="panel">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="text" placeholder="搜索名称、域名或标签…" autocomplete="off">
+      <span class="kbd">/</span>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+    <div class="filter-row"><span class="flabel">分类</span><div class="chips" id="catChips"></div></div>
+    <div class="filter-row"><span class="flabel">标签</span><div class="chips" id="tagChips"></div></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden><b>◌</b>没有匹配的站点，换个关键词试试</div>
+
+</div>
+
+<script>
+const LINKS = [
+  // 科学上网（README.md）
+  {n:"机场推荐",   u:"https://github.com/whaogx/whaogx/blob/main/README1.md", c:"科学上网", t:"网络工具"},
+  {n:"Clash",      u:"https://github.com/whaogx/whaogx/releases/tag/Clash",   c:"科学上网", t:"网络工具"},
+  {n:"白鲸加速器",  u:"https://www.bjch123.com/?mid=3002",                     c:"科学上网", t:"网络工具"},
+  {n:"APKPure商店",u:"https://apkpure.com/cn/",                                c:"科学上网", t:"应用资源"},
+  // 常用网站（README.md）
+  {n:"谷歌镜像",   u:"https://kgithub.com/Heroic-Studio/Google-Mirrors",      c:"常用网站", t:"开发资源"},
+  {n:"谷歌翻译",   u:"https://translate.google.com/?hl=zh-CN",                c:"常用网站", t:"实用工具"},
+  {n:"BT1207",     u:"https://bt1207.link/",                                  c:"常用网站", t:"影视资源"},
+  {n:"影视下载",   u:"https://www.bt-tt.com/",                                c:"常用网站", t:"影视资源"},
+  {n:"MP4电影",    u:"https://www.dbmp4.com/",                               c:"常用网站", t:"影视资源"},
+  {n:"抖音解析",   u:"https://vtool.pro/",                                    c:"常用网站", t:"解析下载"},
+  {n:"Avidemux",   u:"https://www.fosshub.com/Avidemux.html",                 c:"常用网站", t:"实用工具"},
+  {n:"Losslesscut",u:"https://github.com/mifi/lossless-cut/releases/tag/v3.59.1", c:"常用网站", t:"实用工具"},
+  {n:"系统镜像",   u:"http://www.msdn3.com/index.html",                       c:"常用网站", t:"开发资源"},
+  {n:"文件互传",   u:"https://deershare.com/send",                            c:"常用网站", t:"实用工具"},
+  {n:"图床",       u:"https://www.imagehub.cc/",                              c:"常用网站", t:"图片素材"},
+  {n:"LOGO生成器", u:"https://www.logoly.pro/#/",                             c:"常用网站", t:"图片素材"},
+  {n:"网址库",     u:"https://www.wangzhiku.com/",                            c:"常用网站", t:"实用工具"},
+  {n:"微图坊",     u:"https://www.v2ph.ru/company/XIUREN",                    c:"常用网站", t:"图片素材"},
+  {n:"Ins图下载",  u:"https://fastdl.app/zh/photo",                           c:"常用网站", t:"解析下载"},
+  {n:"视频解析",   u:"https://pv.vlogdownloader.com/",                        c:"常用网站", t:"解析下载"},
+  {n:"大米星球",   u:"https://dmxq.net/",                                     c:"常用网站", t:"影视资源"},
+  {n:"YouTube",    u:"https://www.youtube.com/",                              c:"常用网站", t:"影视资源"},
+  {n:"节点测速",   u:"https://speed.cloudflare.com/",                          c:"常用网站", t:"网络工具"},
+  // 机场推荐（README1.md）
+  {n:"机场推荐1",  u:"https://github.com/hwanz/SSR-V2ray-Trojan-vpn",         c:"科学上网", t:"网络工具"},
+  {n:"机场推荐2",  u:"https://maomeng.xyz/2021/06/11/ji-chang-tui-jian-chang-qi-geng-xin/", c:"科学上网", t:"网络工具"},
+  {n:"快嘴科技",   u:"https://kkzui.com/",                                    c:"科学上网", t:"网络工具"},
+];
+
+const PALETTE = {
+  "科学上网":["#7c3aed","#f3e8ff"], "常用网站":["#2563eb","#dbeafe"],
+  "网络工具":["#7c3aed","#f3e8ff"], "影视资源":["#f43f5e","#ffe4e6"],
+  "实用工具":["#0891b2","#cffafe"], "图片素材":["#ea580c","#ffedd5"],
+  "解析下载":["#db2777","#fce7f3"], "开发资源":["#2563eb","#dbeafe"],
+  "应用资源":["#16a34a","#dcfce7"]
+};
+const FAVICON_SOURCES = [
+  d => `https://favicon.im/${encodeURIComponent(d)}`,
+  d => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=64`,
+  d => `https://icons.duckduckgo.com/ip3/${d}.ico`
+];
+function icoFallback(img){
+  const i = +(img.dataset.step || "0") + 1;
+  if(i < FAVICON_SOURCES.length){
+    img.dataset.step = String(i);
+    img.src = FAVICON_SOURCES[i](img.dataset.d);
+  }else img.remove();          // 所有图标源都失败时保留首字色块
+}
+const dark = () => document.documentElement.dataset.theme === "dark";
+const soft = hex => dark() ? hex + "22" : hex;
+const host = u => { try { return new URL(u).hostname.replace(/^www\./,""); } catch(e){ return u; } };
+
+let cat = "全部", tag = "全部", q = "";
+const $ = id => document.getElementById(id);
+
+function chips(el, items, key, state){
+  el.innerHTML = items.map(v=>{
+    const n = v==="全部" ? LINKS.length : LINKS.filter(l=>l[key]===v).length;
+    return `<button class="chip ${state===v?"on":""}" data-v="${v}">${v}<span class="n">${n}</span></button>`;
+  }).join("");
+  el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.v;
+    if(key==="c"){cat = cat===v && v!=="全部" ? "全部" : v;} else {tag = tag===v && v!=="全部" ? "全部" : v;}
+    render();
+  });
+}
+const cats = ["全部",...new Set(LINKS.map(l=>l.c))];
+const tags = ["全部",...new Set(LINKS.map(l=>l.t))];
+
+function render(){
+  chips($("catChips"),cats,"c",cat);
+  chips($("tagChips"),tags,"t",tag);
+  const kw=q.trim().toLowerCase();
+  const list=LINKS.filter(l=>
+    (cat==="全部"||l.c===cat) && (tag==="全部"||l.t===tag) &&
+    (!kw || (l.n+" "+host(l.u)+" "+l.t+" "+l.c).toLowerCase().includes(kw))
+  );
+  $("grid").innerHTML = list.map(l=>{
+    const [c,cs]=PALETTE[l.t]||PALETTE["实用工具"];
+    const d=host(l.u);
+    const st=`--c:${c};--c-soft:${soft(cs)}`;
+    return `<a class="card" href="${l.u}" target="_blank" rel="noopener noreferrer" style="${st}" title="${l.n} · ${d}">
+      <div class="top">
+        <span class="fav"><span class="ini">${l.n[0]}</span><img alt="" data-d="${d}" data-step="0" referrerpolicy="no-referrer"
+          src="https://favicon.im/${encodeURIComponent(d)}"
+          onload="this.previousElementSibling.style.display='none'"
+          onerror="icoFallback(this)"></span>
+      </div>
+      <div class="info">
+        <div class="name">${l.n}</div>
+        <div class="domain"><span class="d">${d.replace(".",".<wbr>")}</span><span class="arw">↗</span></div>
+      </div>
+    </a>`;
+  }).join("");
+  $("empty").hidden=list.length>0;
+}
+
+$("q").addEventListener("input",e=>{q=e.target.value;render();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="/" && document.activeElement!==$("q")){e.preventDefault();$("q").focus();}
+  if(e.key==="Escape" && document.activeElement===$("q")){$("q").value="";q="";$("q").blur();render();}
+});
+const saved=localStorage.getItem("whaogx-theme");
+if(saved) document.documentElement.dataset.theme=saved;
+else if(window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme="dark";
+$("themeBtn").onclick=()=>{
+  const t=dark()?"light":"dark";
+  document.documentElement.dataset.theme=t;
+  localStorage.setItem("whaogx-theme",t);
+  render();
+};
+render();
+
+/* ===== 顶部时钟：公历 + 农历 + 星期（内置农历表，离线可用） ===== */
+const LUNAR_INFO = [
+0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x06e95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5d0,0x14573,0x052d0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+0x0d520
+];
+function leapMonth(y){ return LUNAR_INFO[y-1900] & 0xf; }
+function leapDays(y){ return leapMonth(y) ? ((LUNAR_INFO[y-1900]&0x10000)?30:29) : 0; }
+function monthDays(y,m){ return (LUNAR_INFO[y-1900]&(0x10000>>m))?30:29; }
+function lYearDays(y){
+  let s=348;
+  for(let i=0x8000;i>0x8;i>>=1) s += (LUNAR_INFO[y-1900]&i)?1:0;
+  return s + leapDays(y);
+}
+function solar2lunar(y,m,d){
+  let offset = Math.floor((Date.UTC(y,m-1,d)-Date.UTC(1900,0,31))/86400000);
+  let ly=1900,temp=0;
+  for(; ly<2101 && offset>0; ly++){ temp=lYearDays(ly); offset-=temp; }
+  if(offset<0){ offset+=temp; ly--; }
+  const leap=leapMonth(ly);
+  let lm=1,isLeap=false;
+  for(; lm<13 && offset>0; lm++){
+    if(leap>0 && lm===leap+1 && !isLeap){ --lm; isLeap=true; temp=leapDays(ly); }
+    else temp=monthDays(ly,lm);
+    if(isLeap && lm===leap+1) isLeap=false;
+    offset-=temp;
+  }
+  if(offset===0 && leap>0 && lm===leap+1){
+    if(isLeap) isLeap=false; else { isLeap=true; --lm; }
+  }
+  if(offset<0){ offset+=temp; --lm; }
+  return {y:ly,m:lm,d:offset+1,leap:isLeap};
+}
+const WEEK=["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+const GAN="甲乙丙丁戊己庚辛壬癸", ZHI="子丑寅卯辰巳午未申酉戌亥", ZODIAC="鼠牛虎兔龙蛇马羊猴鸡狗猪";
+const CN=["","一","二","三","四","五","六","七","八","九","十"];
+const LM=["","正","二","三","四","五","六","七","八","九","十","十一","腊"];
+function cnDay(d){
+  if(d<=10) return "初"+CN[d];
+  if(d<20) return "十"+CN[d-10];
+  if(d===20) return "二十";
+  if(d<30) return "廿"+CN[d-20];
+  return "三十";
+}
+function fmtClock(){
+  const now=new Date(), p=n=>String(n).padStart(2,"0");
+  const y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
+  const l=solar2lunar(y,m,d);
+  const gz=GAN[(l.y-4)%10]+ZHI[(l.y-4)%12], zod=ZODIAC[(l.y-4)%12];
+  $("clockHM").textContent = `${p(now.getHours())}:${p(now.getMinutes())}`;
+  $("clockSec").textContent = p(now.getSeconds());
+  $("clockSolar").textContent = `${y}年${m}月${d}日`;
+  $("clockWeek").textContent = WEEK[now.getDay()];
+  $("clockLunar").textContent = `农历 ${gz}年（${zod}年） ${(l.leap?"闰":"")+LM[l.m]}月${cnDay(l.d)}`;
+}
+fmtClock();
+setInterval(fmtClock,250);
+</script>
+</body>
+</html>
